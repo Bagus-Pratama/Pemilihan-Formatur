@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Formatur;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -11,6 +12,7 @@ class DashboardController extends Controller
     }
 
     public function home() {
-        return view('home');
+        $formaturs = Formatur::all();
+        return view('home', compact('formaturs'));
     }
 }

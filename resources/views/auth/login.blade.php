@@ -19,3 +19,5 @@
 
     <button type="submit">Login</button>
 </form>
+
+<a href="{{ route('home.client') }}">Kembali</a>

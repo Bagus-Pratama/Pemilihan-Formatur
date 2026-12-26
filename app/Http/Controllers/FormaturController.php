@@ -50,7 +50,7 @@ class FormaturController extends Controller
             'nomor' => 'required|integer|min:1|max:50',
             'nama' => 'required|string|max:255',
             'nomor_ktna' => 'required|integer|digits_between:1,10',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp',
         ]);
 
         if($request->hasFile('image')) {
@@ -68,6 +68,10 @@ class FormaturController extends Controller
 
     public function destroy(Formatur $formatur)
     {
+        if($formatur->image) {
+            Storage::disk('public')->delete($formatur->image);
+        }
+
         $formatur->delete();
 
         return redirect()->route('formatur.index')

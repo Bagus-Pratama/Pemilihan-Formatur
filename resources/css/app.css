@@ -10,3 +10,18 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+.candidate-card {
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.candidate-card.selected {
+    border: 2px solid var(--bs-primary) !important;
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.candidate-card.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

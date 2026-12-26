@@ -10,9 +10,8 @@ class DashboardController extends Controller
     public function indexAdmin() {
         return view('admin.home');
     }
-
-    public function home() {
-        $formaturs = Formatur::all();
-        return view('home', compact('formaturs'));
+    
+    public function direct() {
+       return redirect()->route('vote.token');
     }
 }

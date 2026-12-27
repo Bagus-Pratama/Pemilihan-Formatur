@@ -6,7 +6,7 @@ use App\Models\Voter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Formatur;
-
+use App\Models\Vote;
 
 
 
@@ -33,10 +33,20 @@ class VoterController extends Controller
 
         DB::transaction(function () use ($validated, &$tokens) {
             for ($i = 0; $i < $validated['amount']; $i++) {
-                $token = strtoupper(bin2hex(random_bytes(8)));
+                do {
+                    $token = str_pad(
+                        (string) random_int(0, 999999),
+                        6,
+                        '0',
+                        STR_PAD_LEFT
+                    );
+
+                    $tokenHash = hash('sha256', $token);
+
+                } while (Voter::where('token_hash', $tokenHash)->exists());
 
                 Voter::create([
-                    'token_hash' => hash('sha256', $token),
+                    'token_hash' => $tokenHash,
                 ]);
 
                 $tokens[] = $token;
@@ -62,11 +72,11 @@ class VoterController extends Controller
     public function validateToken(Request $request)
     {
         $request->validate([
-            'token' => 'required|string',
+            'token' => ['required', 'digits:6'],
         ]);
 
         $tokenHash = hash('sha256', $request->token);
-
+        
         $voter = Voter::where('token_hash', $tokenHash)->first();
 
         if (!$voter) {
@@ -81,7 +91,9 @@ class VoterController extends Controller
             ]);
         }
 
-        session(['voter_id' => $voter->id]);
+        $request->session()->regenerate();
+
+        $request->session()->put('voter_id', $voter->id);
 
         return redirect()->route('vote.index');
 
@@ -107,4 +119,67 @@ class VoterController extends Controller
 
         return view('vote.index', compact('formaturs'));
     }
+
+
+    public function store(Request $request)
+    {
+        $voterId = session('voter_id');
+
+        if (!$voterId) {
+            return redirect()->route('vote.token');
+        }
+
+        $validated = $request->validate([
+            'formaturs' => 'required|array|size:9',
+            'formaturs.*' => 'required|integer|distinct|exists:formaturs,id',
+        ]);
+
+        $success = DB::transaction(function () use ($voterId, $validated) {
+
+            // Kunci data voter selama proses transaksi
+            $voter = Voter::where('id', $voterId)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$voter || $voter->is_used) {
+                return false;
+            }
+
+            // Buat satu record suara
+            $vote = new Vote();
+            $vote->save();
+
+            // Simpan sembilan pilihan
+            foreach ($validated['formaturs'] as $formaturId) {
+                $vote->details()->create([
+                    'formatur_id' => $formaturId,
+                ]);
+            }
+
+            // Tandai token sudah digunakan
+            $voter->update([
+                'is_used' => true,
+                'used_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$success) {
+            $request->session()->forget('voter_id');
+
+            return redirect()->route('vote.token')
+                ->withErrors([
+                    'token' => 'Token tidak valid atau sudah digunakan.',
+                ]);
+        }
+
+        // Bersihkan session setelah suara berhasil disimpan
+        $request->session()->forget('voter_id');
+        $request->session()->regenerate();
+
+        return redirect()->route('vote.token')
+            ->with('success', 'Suara berhasil disimpan. Terima kasih telah berpartisipasi!');
+    }
+
 }

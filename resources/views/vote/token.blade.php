@@ -25,27 +25,29 @@
                         </div>
                     @endif
 
+
                     <form action="{{ route('vote.validate') }}" method="POST">
                         @csrf
 
-                        <div class="mb-3">
-                            <label for="token" class="form-label">
-                                Token Pemilih
-                            </label>
+                        <label class="form-label">Masukkan Token Pemilihan</label>
 
-                            <input
-                                type="text"
-                                name="token"
-                                id="token"
-                                class="form-control"
-                                placeholder="Masukkan token"
-                                required
-                                autocomplete="off"
-                            >
+                        <div class="d-flex gap-2 justify-content-center mb-3">
+                            @for ($i = 0; $i < 6; $i++)
+                                <input
+                                    type="text"
+                                    class="form-control text-center token-box"
+                                    maxlength="1"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    required
+                                >
+                            @endfor
                         </div>
 
+                        <input type="hidden" name="token" id="token">
+
                         <button type="submit" class="btn btn-primary w-100">
-                            Validasi Token
+                            Masuk
                         </button>
                     </form>
                 </div>
@@ -53,4 +55,35 @@
         </div>
     </div>
 </div>
+
+<script>
+
+const boxes = document.querySelectorAll('.token-box');
+const tokenInput = document.querySelector('#token');
+
+boxes.forEach((box, index) => {
+    box.addEventListener('input', () => {
+        box.value = box.value.replace(/\D/g, '').slice(0, 1);
+
+        if (box.value && index < 5) {
+            boxes[index + 1].focus();
+        }
+
+        updateToken();
+    });
+
+    box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && index > 0) {
+            boxes[index - 1].focus();
+        }
+    });
+});
+
+function updateToken() {
+    tokenInput.value = Array.from(boxes)
+        .map(box => box.value)
+        .join('');
+}
+
+</script>
 @endsection

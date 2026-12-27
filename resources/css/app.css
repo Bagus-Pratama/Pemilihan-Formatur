@@ -25,3 +25,12 @@
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+
+.token-box {
+    width: 48px;
+    height: 55px;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 0;
+}

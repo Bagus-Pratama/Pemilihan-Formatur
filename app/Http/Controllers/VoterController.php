@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Formatur;
 use App\Models\Vote;
-
+use Illuminate\Support\Facades\Crypt;
+use App\Exports\VotersExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 
@@ -47,6 +49,7 @@ class VoterController extends Controller
 
                 Voter::create([
                     'token_hash' => $tokenHash,
+                    'token_encrypted' => Crypt::encryptString($token),
                 ]);
 
                 $tokens[] = $token;
@@ -61,7 +64,23 @@ class VoterController extends Controller
         $total = 150;
         $remaining = $total - Voter::count();
 
-        return view('admin.voters.index', compact('total', 'remaining'));
+        $voters = Voter::orderBy('id')
+            ->get()
+            ->map(function ($voter) {
+                return [
+                    'token' => $voter->token_encrypted
+                        ? Crypt::decryptString($voter->token_encrypted)
+                        : null,
+
+                    'is_used' => $voter->is_used,
+                ];
+            });
+
+        return view('admin.voters.index', compact(
+            'total',
+            'remaining',
+            'voters'
+        ));
     }
 
     public function showTokenForm()
@@ -180,6 +199,16 @@ class VoterController extends Controller
 
         return redirect()->route('vote.token')
             ->with('success', 'Suara berhasil disimpan. Terima kasih telah berpartisipasi!');
+    }
+
+
+
+    public function export()
+    {
+        return Excel::download(
+            new VotersExport,
+            'daftar-token.xlsx'
+        );
     }
 
 }

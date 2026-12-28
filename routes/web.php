@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminResetController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -40,4 +41,13 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 
     Route::get('/voters', [VoterController::class, 'indexToken'])
         ->name('voters.index');
+
+    Route::post('/reset/election', [AdminResetController::class, 'resetElection'])
+    ->name('admin.reset.election');
+
+    Route::post('/reset/tokens', [AdminResetController::class, 'resetTokens'])
+        ->name('admin.reset.tokens');
+
+    Route::get('/voters/export', [VoterController::class, 'export'])
+    ->name('voters.export');
 });

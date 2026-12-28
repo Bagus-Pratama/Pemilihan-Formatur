@@ -8,6 +8,7 @@ class Voter extends Model
 {
     protected $fillable = [
         'token_hash',
+        'token_encrypted',
         'is_used',
         'used_at',
     ];

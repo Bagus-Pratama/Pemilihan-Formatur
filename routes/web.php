@@ -31,7 +31,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 
 Route::middleware('auth')->prefix('admin')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'indexAdmin'])->name('home.admin');
+    Route::get('/dashboard', [DashboardController::class, 'result'])->name('home.admin');
 
     Route::resource('formatur', FormaturController::class)->except('show');
 

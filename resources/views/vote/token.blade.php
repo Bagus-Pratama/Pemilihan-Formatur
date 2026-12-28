@@ -35,7 +35,7 @@
                             @for ($i = 0; $i < 6; $i++)
                                 <input
                                     type="text"
-                                    class="form-control text-center token-box"
+                                    class="form-control text-center token-box otp-input"
                                     maxlength="1"
                                     inputmode="numeric"
                                     autocomplete="off"
@@ -58,32 +58,66 @@
 
 <script>
 
-const boxes = document.querySelectorAll('.token-box');
-const tokenInput = document.querySelector('#token');
+document.addEventListener('DOMContentLoaded', function () {
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const tokenInput = document.querySelector('#token');
 
-boxes.forEach((box, index) => {
-    box.addEventListener('input', () => {
-        box.value = box.value.replace(/\D/g, '').slice(0, 1);
+    function updateToken() {
+        tokenInput.value = Array.from(otpInputs)
+            .map(input => input.value)
+            .join('');
+    }
 
-        if (box.value && index < 5) {
-            boxes[index + 1].focus();
-        }
+    otpInputs.forEach((input, index) => {
 
-        updateToken();
-    });
+        // Hanya menerima angka
+        input.addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '').slice(-1);
 
-    box.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !box.value && index > 0) {
-            boxes[index - 1].focus();
-        }
+            if (this.value && otpInputs[index + 1]) {
+                otpInputs[index + 1].focus();
+            }
+
+            updateToken();
+        });
+
+        // Backspace kembali ke kotak sebelumnya
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Backspace' && !this.value && otpInputs[index - 1]) {
+                otpInputs[index - 1].focus();
+            }
+
+            if (e.key === 'ArrowLeft' && otpInputs[index - 1]) {
+                otpInputs[index - 1].focus();
+            }
+
+            if (e.key === 'ArrowRight' && otpInputs[index + 1]) {
+                otpInputs[index + 1].focus();
+            }
+        });
+
+        // Paste langsung mengisi semua kotak
+        input.addEventListener('paste', function (e) {
+            e.preventDefault();
+
+            const pastedData = e.clipboardData
+                .getData('text')
+                .replace(/\D/g, '')
+                .slice(0, 6);
+
+            if (!pastedData) return;
+
+            otpInputs.forEach((otp, i) => {
+                otp.value = pastedData[i] || '';
+            });
+
+            const focusIndex = Math.min(pastedData.length, 5);
+            otpInputs[focusIndex].focus();
+
+            updateToken();
+        });
     });
 });
-
-function updateToken() {
-    tokenInput.value = Array.from(boxes)
-        .map(box => box.value)
-        .join('');
-}
 
 </script>
 @endsection

@@ -1,33 +1,92 @@
-<h2>Tambah Formatur</h2>
 
-<form action="{{ route('formatur.store') }}" method="POST" enctype="multipart/form-data">
-    @csrf
+@extends('admin.layouts.app')
 
-    <label>Nomor</label>
-    <input type="number" name="nomor" value="{{ old('nomor') }}">
-    @error('nomor') <p>{{ $message }}</p> @enderror
+@section('title', 'Tambah Formatur')
 
-    <br>
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-lg-8">
 
-    <label>Nama</label>
-    <input type="text" name="nama" value="{{ old('nama') }}">
-    @error('nama') <p>{{ $message }}</p> @enderror
+        <div class="mb-4">
+            <a href="{{ route('formatur.index') }}" class="text-decoration-none text-muted">
+                &larr; Kembali ke daftar formatur
+            </a>
+            <h2 class="fw-bold mt-3 mb-1">Tambah Formatur</h2>
+            <p class="text-muted">Masukkan informasi kandidat formatur.</p>
+        </div>
 
-    <br>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form action="{{ route('formatur.store') }}"
+                      method="POST"
+                      enctype="multipart/form-data">
+                    @csrf
 
-    <label>Nomor KTNA</label>
-    <input type="number" name="nomor_ktna" value="{{ old('nomor_ktna') }}">
-    @error('nomor_ktna') <p>{{ $message }}</p> @enderror
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Nomor Urut</label>
+                            <input type="number" name="nomor"
+                                class="form-control @error('nomor') is-invalid @enderror"
+                                value="{{ old('nomor') }}"
+                                min="1" max="50" required>
 
-    <br>
+                            @error('nomor')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-    <label>Image</label>
-    <input type="file" name="image" value="{{ old('image') }}">
-    @error('image') <p>{{ $message }}</p> @enderror
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label fw-semibold">Nama Lengkap</label>
+                            <input type="text" name="nama"
+                                class="form-control @error('nama') is-invalid @enderror"
+                                value="{{ old('nama') }}"
+                                placeholder="Nama kandidat"
+                                required>
 
-    <br>
+                            @error('nama')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
 
-    <button type="submit">Simpan</button>
-</form>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nomor KTNA</label>
+                        <input type="number" name="nomor_ktna"
+                            class="form-control @error('nomor_ktna') is-invalid @enderror"
+                            value="{{ old('nomor_ktna') }}"
+                            required>
 
-<a href="{{ route('formatur.index') }}">Kembali</a>
+                        @error('nomor_ktna')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Foto Kandidat</label>
+                        <input type="file" name="image"
+                            class="form-control @error('image') is-invalid @enderror"
+                            accept="image/jpeg,image/png,image/webp"
+                            required>
+
+                        <div class="form-text">Format JPG, PNG, atau WEBP.</div>
+
+                        @error('image')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ route('formatur.index') }}"
+                           class="btn btn-light border">Batal</a>
+
+                        <button type="submit" class="btn btn-primary">
+                            Simpan Formatur
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+@endsection

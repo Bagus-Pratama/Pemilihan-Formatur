@@ -3,132 +3,197 @@
 @section('title', 'Pemilihan Formatur')
 
 @section('content')
-<div class="container py-5">
+    <div class="container py-5">
 
-    <div class="text-center mb-4">
-        <h3>Pemilihan Formatur</h3>
-        <p class="text-muted">Pilih tepat 9 kandidat formatur.</p>
+        <div class="text-center mb-4">
+            <h3>Pemilihan Formatur</h3>
+            <p class="text-muted">Pilih tepat 9 kandidat formatur.</p>
 
-        <h5>
-            Terpilih: <span id="selected-count">0</span> / 9
-        </h5>
-    </div>
+            <h5>
+                Terpilih: <span id="selected-count">0</span> / 9
+            </h5>
+        </div>
 
-    <form action="{{ route('vote.store') }}" method="POST" id="vote-form">
-        @csrf
+        <form action="{{ route('vote.store') }}" method="POST" id="vote-form">
+            @csrf
 
-        <div class="row g-3">
-            @foreach ($formaturs as $formatur)
-                <div class="col-md-4 col-sm-6">
-                    <div class="card candidate-card h-100"
-                         data-id="{{ $formatur->id }}">
+            <div class="row g-3">
+                @foreach ($formaturs as $formatur)
+                    <div class="col-md-4 col-sm-6">
+                        <div class="card candidate-card h-100" data-id="{{ $formatur->id }}">
 
-                        <div class="card-body text-center">
+                            <div class="card-body text-center">
 
-                            @if ($formatur->image)
-                                <img
-                                    src="{{ asset('storage/' . $formatur->image) }}"
-                                    class="img-fluid rounded mb-3"
-                                    style="height: 150px; object-fit: cover;"
-                                    alt="{{ $formatur->nama }}"
-                                >
-                            @endif
+                                @if ($formatur->image)
+                                    <img src="{{ asset('storage/' . $formatur->image) }}"
+                                        class="candidate-image rounded mb-3" alt="{{ $formatur->nama }}">
+                                @else
+                                    <div class="candidate-image-placeholder mb-3">
+                                        Tidak ada foto
+                                    </div>
+                                @endif
 
-                            <h5>{{ $formatur->nama }}</h5>
-                            <p class="card-text">{{ $formatur->nomor }}</p>
-                            <p class="card-text">{{ $formatur->nomor_ktna }}</p>
+                                <h5 class="fw-bold mb-2">
+                                    {{ $formatur->nama }}
+                                </h5>
 
+                                <span class="badge bg-light text-dark mb-2">
+                                    Nomor {{ $formatur->nomor }}
+                                </span>
+
+                                <p class="text-muted mb-2">
+                                    KTNA: {{ $formatur->nomor_ktna }}
+                                </p>
+
+                                <div class="selected-indicator">
+                                    <span class="badge bg-primary">
+                                        ✓ Terpilih
+                                    </span>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
-        </div>
+                @endforeach
+            </div>
 
-        <div id="selected-inputs"></div>
+            <div id="selected-inputs"></div>
 
-        <div class="text-center mt-4">
-            <button type="submit"
-                    id="submit-button"
-                    class="btn btn-primary d-none">
-                Submit Pilihan
-            </button>
-        </div>
-    </form>
+            <div class="text-center mt-4">
+                <button type="submit" id="submit-button" class="btn btn-primary d-none">
+                    Submit Pilihan
+                </button>
+            </div>
+        </form>
 
-</div>
+    </div>
 
-<style>
-    .candidate-card {
-        cursor: pointer;
-        transition: 0.2s ease;
-        border: 2px solid transparent;
-    }
+    <style>
+        .candidate-card {
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
 
-    .candidate-card.selected {
-        border-color: var(--bs-primary);
-        background-color: var(--bs-primary-bg-subtle);
-    }
+        .candidate-card:hover {
+            border-color: #86b7fe;
+            background-color: #f8fbff;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
 
-    .candidate-card.disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
-</style>
+        .candidate-card .card-body {
+            padding: 24px 18px;
+        }
 
-<script>
-    const cards = document.querySelectorAll('.candidate-card');
-    const counter = document.getElementById('selected-count');
-    const submitButton = document.getElementById('submit-button');
-    const selectedInputs = document.getElementById('selected-inputs');
+        .candidate-image {
+            width: 120px;
+            height: 150px;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 8px;
+        }
 
-    let selected = [];
+        .candidate-image-placeholder {
+            width: 120px;
+            height: 150px;
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f1f5f9;
+            color: #64748b;
+            border-radius: 8px;
+        }
 
-    cards.forEach(card => {
-        card.addEventListener('click', () => {
-            const id = card.dataset.id;
+        /* Ketika kandidat dipilih */
+        .candidate-card.selected {
+            border: 2px solid #0d6efd;
+            background-color: #eaf2ff;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+        }
 
-            if (selected.includes(id)) {
-                selected = selected.filter(item => item !== id);
-                card.classList.remove('selected');
-            } else {
-                if (selected.length >= 9) return;
+        /* Kandidat yang tidak bisa dipilih lagi */
+        .candidate-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
 
-                selected.push(id);
-                card.classList.add('selected');
-            }
+        .candidate-card.disabled:hover {
+            border-color: #dee2e6;
+            background-color: #fff;
+        }
 
-            updateDisplay();
-        });
-    });
+        /* Indikator pilihan */
+        .selected-indicator {
+            display: none;
+        }
 
-    function updateDisplay() {
-        counter.textContent = selected.length;
+        .candidate-card.selected .selected-indicator {
+            display: block;
+        }
+    </style>
+
+    <script>
+        const cards = document.querySelectorAll('.candidate-card');
+        const counter = document.getElementById('selected-count');
+        const submitButton = document.getElementById('submit-button');
+        const selectedInputs = document.getElementById('selected-inputs');
+
+        let selected = [];
 
         cards.forEach(card => {
-            const id = card.dataset.id;
+            card.addEventListener('click', () => {
+                const id = card.dataset.id;
 
-            card.classList.toggle(
-                'disabled',
-                selected.length === 9 && !selected.includes(id)
+                if (selected.includes(id)) {
+                    selected = selected.filter(item => item !== id);
+                    card.classList.remove('selected');
+                } else {
+                    if (selected.length >= 9) return;
+
+                    selected.push(id);
+                    card.classList.add('selected');
+                }
+
+                updateDisplay();
+            });
+        });
+
+        function updateDisplay() {
+            counter.textContent = selected.length;
+
+            cards.forEach(card => {
+                const id = card.dataset.id;
+
+                card.classList.toggle(
+                    'disabled',
+                    selected.length === 9 && !selected.includes(id)
+                );
+            });
+
+            submitButton.classList.toggle(
+                'd-none',
+                selected.length !== 9
             );
-        });
 
-        submitButton.classList.toggle(
-            'd-none',
-            selected.length !== 9
-        );
+            selectedInputs.innerHTML = '';
 
-        selectedInputs.innerHTML = '';
+            selected.forEach(id => {
+                const input = document.createElement('input');
 
-        selected.forEach(id => {
-            const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'formaturs[]';
+                input.value = id;
 
-            input.type = 'hidden';
-            input.name = 'formaturs[]';
-            input.value = id;
-
-            selectedInputs.appendChild(input);
-        });
-    }
-</script>
+                selectedInputs.appendChild(input);
+            });
+        }
+    </script>
 @endsection

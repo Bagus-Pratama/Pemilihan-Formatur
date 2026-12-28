@@ -11,14 +11,6 @@
 </head>
 
 <body>
-
-    <header>
-        {{-- <div>
-            <h1>Formatur Management</h1>
-            <p>Sistem Pengelolaan Data Formatur</p>
-        </div> --}}
-    </header>
-
     <main>
         <div class="container">
             @yield('content')
@@ -26,10 +18,8 @@
     </main>
 
     <footer>
-        <p>&copy; {{ date('Y') }} Formatur Management System.</p>
     </footer>
 
     @stack('scripts')
-
 </body>
 </html>

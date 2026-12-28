@@ -12,4 +12,9 @@ class Formatur extends Model
         'nomor_ktna',
         'image',
     ];
+
+    public function voteDetails()
+    {
+        return $this->hasMany(VoteDetail::class);
+    }
 }

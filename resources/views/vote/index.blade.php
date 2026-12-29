@@ -79,10 +79,10 @@
         }
 
         .candidate-card:hover {
-            border-color: #86b7fe;
-            background-color: #f8fbff;
+            border-color: #078B4B;
+            background-color: #F6FAF6;
             transform: translateY(-3px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 4px 12px rgba(7, 139, 75, 0.10);
         }
 
         .candidate-card .card-body {
@@ -112,9 +112,9 @@
 
         /* Ketika kandidat dipilih */
         .candidate-card.selected {
-            border: 2px solid #0d6efd;
-            background-color: #eaf2ff;
-            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+            border: 2px solid #078B4B;
+            background-color: #EDF7F0;
+            box-shadow: 0 0 0 3px rgba(7, 139, 75, 0.12);
         }
 
         /* Kandidat yang tidak bisa dipilih lagi */
@@ -137,6 +137,11 @@
 
         .candidate-card.selected .selected-indicator {
             display: block;
+        }
+
+        .candidate-card .selected-indicator .badge {
+            background-color: #078B4B !important;
+            color: #FFFFFF;
         }
     </style>
 

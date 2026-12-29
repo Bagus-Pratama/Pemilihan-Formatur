@@ -11,6 +11,7 @@ class Voter extends Model
         'token_encrypted',
         'is_used',
         'used_at',
+        'claim_token'
     ];
 
     protected $casts = [

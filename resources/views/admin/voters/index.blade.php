@@ -219,6 +219,10 @@
                                         <span class="badge bg-secondary">
                                             Sudah Digunakan
                                         </span>
+                                    @elseif ($voter['is_claimed'])
+                                        <span class="badge bg-warning text-dark">
+                                            Sedang Digunakan
+                                        </span>
                                     @else
                                         <span class="badge bg-success">
                                             Belum Digunakan

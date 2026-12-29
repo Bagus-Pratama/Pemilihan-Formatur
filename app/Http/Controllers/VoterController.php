@@ -73,6 +73,7 @@ class VoterController extends Controller
                         : null,
 
                     'is_used' => $voter->is_used,
+                    'is_claimed' => $voter->claim_token !== null,
                 ];
             });
 
@@ -95,41 +96,57 @@ class VoterController extends Controller
         ]);
 
         $tokenHash = hash('sha256', $request->token);
-        
-        $voter = Voter::where('token_hash', $tokenHash)->first();
+
+        $claimToken = bin2hex(random_bytes(32));
+
+        $voter = DB::transaction(function () use ($tokenHash, $claimToken) {
+
+            $voter = Voter::where('token_hash', $tokenHash)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$voter || $voter->is_used || $voter->claim_token !== null) {
+                return null;
+            }
+
+            $voter->update([
+                'claim_token' => $claimToken,
+            ]);
+
+            return $voter;
+        });
 
         if (!$voter) {
             return back()->withErrors([
-                'token' => 'Token tidak valid.',
-            ]);
-        }
-
-        if ($voter->is_used) {
-            return back()->withErrors([
-                'token' => 'Token sudah pernah digunakan.',
+                'token' => 'Token tidak valid, sudah digunakan, atau sedang digunakan perangkat lain.',
             ]);
         }
 
         $request->session()->regenerate();
 
-        $request->session()->put('voter_id', $voter->id);
+        $request->session()->put([
+            'voter_id' => $voter->id,
+            'claim_token' => $claimToken,
+        ]);
 
         return redirect()->route('vote.index');
-
     }
 
     public function index()
     {
         $voterId = session('voter_id');
+        $claimToken = session('claim_token');
 
-        if (!$voterId) {
+        if (!$voterId || !$claimToken) {
             return redirect()->route('vote.token');
         }
 
-        $voter = Voter::find($voterId);
+        $voter = Voter::where('id', $voterId)
+            ->where('claim_token', $claimToken)
+            ->first();
 
         if (!$voter || $voter->is_used) {
-            session()->forget('voter_id');
+            session()->forget(['voter_id', 'claim_token']);
 
             return redirect()->route('vote.token');
         }
@@ -143,8 +160,9 @@ class VoterController extends Controller
     public function store(Request $request)
     {
         $voterId = session('voter_id');
+        $claimToken = session('claim_token');
 
-        if (!$voterId) {
+        if (!$voterId || !$claimToken) {
             return redirect()->route('vote.token');
         }
 
@@ -153,39 +171,40 @@ class VoterController extends Controller
             'formaturs.*' => 'required|integer|distinct|exists:formaturs,id',
         ]);
 
-        $success = DB::transaction(function () use ($voterId, $validated) {
+        $success = DB::transaction(function () use ($voterId, $claimToken, $validated) {
 
-            // Kunci data voter selama proses transaksi
             $voter = Voter::where('id', $voterId)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$voter || $voter->is_used) {
+            if (
+                !$voter ||
+                $voter->is_used ||
+                $voter->claim_token !== $claimToken
+            ) {
                 return false;
             }
 
-            // Buat satu record suara
             $vote = new Vote();
             $vote->save();
 
-            // Simpan sembilan pilihan
             foreach ($validated['formaturs'] as $formaturId) {
                 $vote->details()->create([
                     'formatur_id' => $formaturId,
                 ]);
             }
 
-            // Tandai token sudah digunakan
             $voter->update([
                 'is_used' => true,
                 'used_at' => now(),
+                'claim_token' => null,
             ]);
 
             return true;
         });
 
         if (!$success) {
-            $request->session()->forget('voter_id');
+            $request->session()->forget(['voter_id', 'claim_token']);
 
             return redirect()->route('vote.token')
                 ->withErrors([
@@ -193,8 +212,7 @@ class VoterController extends Controller
                 ]);
         }
 
-        // Bersihkan session setelah suara berhasil disimpan
-        $request->session()->forget('voter_id');
+        $request->session()->forget(['voter_id', 'claim_token']);
         $request->session()->regenerate();
 
         return redirect()->route('vote.token')

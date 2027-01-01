@@ -51,10 +51,9 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Nomor KTNA</label>
-                        <input type="number" name="nomor_ktna"
+                        <input type="text" name="nomor_ktna"
                             class="form-control @error('nomor_ktna') is-invalid @enderror"
-                            value="{{ old('nomor_ktna') }}"
-                            required>
+                            value="{{ old('nomor_ktna') }}">
 
                         @error('nomor_ktna')
                             <div class="invalid-feedback">{{ $message }}</div>

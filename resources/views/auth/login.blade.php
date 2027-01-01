@@ -11,10 +11,13 @@
             <div class="card-body p-4 p-md-5">
 
                 <div class="text-center mb-4">
-                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex
-                            align-items-center justify-content-center mb-3"
-                        style="width: 65px; height: 65px;">
-                        <i class="bi bi-shield-lock text-primary fs-2"></i>
+                    <div class="rounded-circle d-inline-flex
+                                align-items-center justify-content-center mb-3"
+                        style="width: 80px; height: 80px;">
+
+                        <img src="{{ asset('images/Logo_Nasyiatul_Aisyiyah-transparan.png') }}"
+                            alt="Logo"
+                            style="width: 65px; height: 65px; object-fit: contain;">
                     </div>
 
                     <h3 class="fw-bold mb-1">Admin Login</h3>

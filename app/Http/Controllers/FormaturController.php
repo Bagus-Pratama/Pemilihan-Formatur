@@ -25,7 +25,7 @@ class FormaturController extends Controller
         $validated = $request->validate([
             'nomor' => 'required|integer|min:1|max:50',
             'nama' => 'required|string|max:255',
-            'nomor_ktna' => 'required|integer|digits_between:1,10',
+            'nomor_ktna' => 'nullable|string|max:255',
             'image' => 'required|image|mimes:jpg,png,webp,jpeg',
         ]);
 
@@ -49,7 +49,7 @@ class FormaturController extends Controller
         $validated = $request->validate([
             'nomor' => 'required|integer|min:1|max:50',
             'nama' => 'required|string|max:255',
-            'nomor_ktna' => 'required|integer|digits_between:1,10',
+            'nomor_ktna' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp',
         ]);
 

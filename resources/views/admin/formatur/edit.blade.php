@@ -40,8 +40,7 @@
                             <label class="form-label fw-semibold">Nama Lengkap</label>
                             <input type="text" name="nama"
                                 class="form-control @error('nama') is-invalid @enderror"
-                                value="{{ old('nama', $formatur->nama) }}"
-                                required>
+                                value="{{ old('nama', $formatur->nama) }}">
 
                             @error('nama')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -51,7 +50,7 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Nomor KTNA</label>
-                        <input type="number" name="nomor_ktna"
+                        <input type="text" name="nomor_ktna"
                             class="form-control @error('nomor_ktna') is-invalid @enderror"
                             value="{{ old('nomor_ktna', $formatur->nomor_ktna) }}"
                             required>
